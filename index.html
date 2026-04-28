@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои города</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e0e0f;
+      --card: #141416;
+      --border: #2a2a2e;
+      --accent: #c9a96e;
+      --text: #e8e3da;
+      --muted: #6b6660;
+      --warm: #d4b896;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      padding: 40px 24px 60px;
+      background-image: 
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(201,169,110,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 80% 90%, rgba(201,169,110,0.03) 0%, transparent 60%);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeIn 1s ease both;
+    }
+
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    header h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    header p {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    #global-time {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 28px 28px 22px;
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.6s ease both;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+      cursor: default;
+    }
+
+    .card:hover {
+      border-color: rgba(201,169,110,0.3);
+      transform: translateY(-2px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover::before { opacity: 0.6; }
+
+    .card-num {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 0.6rem;
+      color: var(--border);
+      letter-spacing: 0.1em;
+    }
+
+    .city-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+
+    .country {
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .temp-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .temp {
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .temp-unit {
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .description {
+      font-size: 0.72rem;
+      color: var(--warm);
+      letter-spacing: 0.12em;
+      margin-bottom: 20px;
+      min-height: 1rem;
+      font-style: italic;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 16px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .local-time {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .local-time span {
+      color: var(--text);
+    }
+
+    .drive-link {
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-decoration: none;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .drive-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .loading { color: var(--muted); }
+    .error { color: #8b4a4a; font-size: 0.7rem; }
+
+    .feels {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.2s; }
+    .card:nth-child(5) { animation-delay: 0.25s; }
+    .card:nth-child(6) { animation-delay: 0.3s; }
+    .card:nth-child(7) { animation-delay: 0.35s; }
+    .card:nth-child(8) { animation-delay: 0.4s; }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 0.6rem;
+      color: var(--border);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>мои <em>города</em></h1>
+  <p>погода · время · атмосфера</p>
+  <div id="global-time"></div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<footer>обновляется каждые 30 минут</footer>
+
+<script>
+const API_KEY = '46a12a4a9cebb407de6c42b70d972f41';
+
+const CITIES = [
+  { name: 'Saint Petersburg', display: 'Санкт-Петербург', country: 'Россия', tz: 'Europe/Moscow', drive: 'https://drivenlisten.com/' },
+  { name: 'Moscow',           display: 'Москва',          country: 'Россия', tz: 'Europe/Moscow', drive: 'https://drivenlisten.com/' },
+  { name: 'Yekaterinburg',    display: 'Екатеринбург',    country: 'Россия', tz: 'Asia/Yekaterinburg', drive: 'https://drivenlisten.com/' },
+  { name: 'Minsk',            display: 'Минск',           country: 'Беларусь', tz: 'Europe/Minsk', drive: 'https://drivenlisten.com/' },
+  { name: 'Vilnius',          display: 'Вильнюс',         country: 'Литва', tz: 'Europe/Vilnius', drive: 'https://drivenlisten.com/' },
+  { name: 'Prague',           display: 'Прага',           country: 'Чехия', tz: 'Europe/Prague', drive: 'https://drivenlisten.com/' },
+  { name: 'Amsterdam',        display: 'Амстердам',       country: 'Нидерланды', tz: 'Europe/Amsterdam', drive: 'https://drivenlisten.com/' },
+  { name: 'Bruges',           display: 'Брюгге',          country: 'Бельгия', tz: 'Europe/Brussels', drive: 'https://drivenlisten.com/' },
+];
+
+const DESCRIPTIONS = {
+  'clear sky': 'ясное небо',
+  'few clouds': 'малооблачно',
+  'scattered clouds': 'переменная облачность',
+  'broken clouds': 'облачно',
+  'overcast clouds': 'пасмурно',
+  'light rain': 'лёгкий дождь',
+  'moderate rain': 'дождь',
+  'heavy intensity rain': 'сильный дождь',
+  'thunderstorm': 'гроза',
+  'snow': 'снег',
+  'light snow': 'лёгкий снег',
+  'mist': 'туман',
+  'fog': 'туман',
+  'haze': 'дымка',
+  'drizzle': 'морось',
+};
+
+function translate(desc) {
+  return DESCRIPTIONS[desc.toLowerCase()] || desc;
+}
+
+function buildCard(city, index) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = `card-${index}`;
+  card.innerHTML = `
+    <div class="card-num">${String(index + 1).padStart(2, '0')}</div>
+    <div class="city-name">${city.display}</div>
+    <div class="country">${city.country}</div>
+    <div class="temp-row">
+      <div class="temp" id="temp-${index}">—</div>
+      <div class="temp-unit">°C</div>
+    </div>
+    <div class="description" id="desc-${index}">загрузка...</div>
+    <div class="feels" id="feels-${index}"></div>
+    <div class="divider"></div>
+    <div class="meta">
+      <div class="local-time">местное время <span id="time-${index}">—</span></div>
+      <a class="drive-link" href="${city.drive}" target="_blank">слушать →</a>
+    </div>
+  `;
+  return card;
+}
+
+async function fetchWeather(city, index) {
+  try {
+    const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city.name)}&appid=${API_KEY}&units=metric&lang=ru`);
+    const data = await res.json();
+    if (data.cod !== 200) throw new Error(data.message);
+    document.getElementById(`temp-${index}`).textContent = Math.round(data.main.temp);
+    document.getElementById(`desc-${index}`).textContent = translate(data.weather[0].description);
+    document.getElementById(`feels-${index}`).textContent = `ощущается как ${Math.round(data.main.feels_like)}°C · влажность ${data.main.humidity}%`;
+  } catch(e) {
+    document.getElementById(`desc-${index}`).innerHTML = `<span class="error">нет данных</span>`;
+  }
+}
+
+function updateTimes() {
+  CITIES.forEach((city, i) => {
+    const el = document.getElementById(`time-${i}`);
+    if (el) {
+      el.textContent = new Date().toLocaleTimeString('ru-RU', { timeZone: city.tz, hour: '2-digit', minute: '2-digit' });
+    }
+  });
+  const gt = document.getElementById('global-time');
+  if (gt) gt.textContent = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' мск';
+}
+
+function init() {
+  const grid = document.getElementById('grid');
+  CITIES.forEach((city, i) => {
+    grid.appendChild(buildCard(city, i));
+    fetchWeather(city, i);
+  });
+  updateTimes();
+  setInterval(updateTimes, 1000);
+  setInterval(() => CITIES.forEach((c, i) => fetchWeather(c, i)), 30 * 60 * 1000);
+}
+
+init();
+</script>
+</body>
+</html>
